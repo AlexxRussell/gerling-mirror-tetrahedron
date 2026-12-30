@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "If you use or refer to this paper or verification package, please cite it as below."
+type: article
+title: "Direct-Motion Mirror Dissections of Tetrahedra and High-Dimensional Simplices"
+authors:
+  - family-names: Russell
+    given-names: Alexander J. D.
+    orcid: "https://orcid.org/0009-0005-1759-4460"
+version: "1.0.0"
+date-released: "2026-12-30"
+repository-code: "https://github.com/AlexxRussell/gerling-mirror-tetrahedron"
+license: "CC-BY-4.0"

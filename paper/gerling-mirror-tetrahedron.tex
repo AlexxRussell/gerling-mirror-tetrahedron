@@ -1,0 +1,406 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[a4paper,left=26mm,right=26mm,top=28mm,bottom=28mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,graphicx,microtype,xcolor}
+\definecolor{ink}{HTML}{173858}
+\definecolor{sea}{HTML}{086562}
+\usepackage[unicode,colorlinks=true,linkcolor=ink,citecolor=sea,urlcolor=sea,
+  pdftitle={Direct-Motion Mirror Dissections of Tetrahedra and High-Dimensional Simplices},
+  pdfauthor={Alexander J. D. Russell},
+  pdfsubject={Resolution of Gerling 1844 Parts 2 and 3 on mirror dissections of tetrahedra and n-simplices},
+  pdfkeywords={scissors congruence, mirror dissection, tetrahedron, simplex overlap, Hilbert third problem, Lean 4}]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+
+\setlength{\parindent}{1.25em}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+
+\title[Direct-Motion Mirror Dissections of Simplices]{Direct-Motion Mirror Dissections of Tetrahedra and High-Dimensional Simplices}
+\author[Alexander J. D. Russell]{Alexander J. D. Russell}
+\thanks{ORCID \href{https://orcid.org/0009-0005-1759-4460}{0009-0005-1759-4460}}
+\date{30 December 2026}
+\subjclass[2020]{52B45, 52B11, 51M20, 60E15}
+\keywords{scissors congruence, mirror dissection, tetrahedron, simplex overlap, Hilbert third problem, Lean 4}
+
+\begin{document}
+
+\begin{abstract}
+For a tetrahedron $T\subset\mathbb{R}^3$ and its mirror image $T'$, let $m(T)$ denote the minimum number of closed, bounded polyhedral pieces (each with finitely many plane faces and connected interior, not necessarily convex) into which $T$ can be dissected and reassembled into $T'$ using only direct Euclidean isometries (translations and rotations).
+Jessen's 1968 incenter construction gives $m(T)\le 6$, while the exact value of $\max_T m(T)\in\{3,4,5,6\}$ remains open.
+We resolve the two lower-bound and dimensional questions arising from Gauss's and Gerling's 1844 correspondence.
+First, we prove that the explicit tetrahedron $T_0$ with vertices $(0,0,0),(4,0,0),(1,3,0),(1,1,3)$ satisfies $m(T_0)\ge 3$ (and indeed requires at least three distinct direct motions), via a generic criterion using additive signed-area and signed-flag invariants.
+Second, we answer Gauss's higher-dimensional question affirmatively: there exist absolute constants $c>0$ and $n_0\in\mathbb{N}$ such that for every dimension $n\ge n_0$, some Euclidean $n$-simplex $T$ satisfies $|T\cap H^{-1}T|/|T|\le C(n+1)^{-1/6}$ for every orientation-reversing isometry $H$, forcing at least $c(n+1)^{1/6}$ measurable pieces (even without polyhedrality).
+In addition, we prove five structural results bearing on $\max_T m(T)$: (i) generically (and at $T_0$), no two of Jessen's six tiles can be merged into one rigidly moved block; (ii) four Fourier modes $k\in\{1,2,3,5\}$ close a three-motion branch; (iii) no fixed regular grid certifies the ten-section \texttt{ANNP} test (missing an open tetrahedron of volume $d^3/9$); (iv) a corrected small-shift bound closes one \texttt{ANNP} sub-branch; and (v) an exact C++20 interval proof eliminates the \texttt{AHLN} exchange family.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+In April 1844, Carl Friedrich Gauss lamented in a letter to Christian Ludwig Gerling that the equal volume of mirror-image polyhedra still relied on the method of exhaustion rather than elementary dissection~\cite{Gauss1900}.
+A week later, Gerling (crediting a conversation with Stegmann) showed how to dissect any tetrahedron around its circumcentre into $12$ mirror-symmetric pyramids, albeit allowing negative pieces when the circumcentre lies outside the solid.
+Gauss's remaining regret concerning Euclid XII.5 became Hilbert's third problem, settled negatively by Dehn~\cite{Dehn1902}.
+Switching from the circumsphere to the inscribed sphere, Juel~\cite{Juel1903} obtained $12$ strictly positive mirror-symmetric pieces, and Jessen~\cite{Jessen1968} reduced the count to $6$ by pairing the two mirror-image tetrahedra $IABF$ and $IABG$ along each edge $AB$ (where $I$ is the incentre and $F,G$ are the tangency points on the adjacent faces).
+
+In the plane, Boltyansky~\cite{Boltyansky1978} dissected any triangle into $3$ mirror-symmetric kites around its incentre (extended to hinged chains for arbitrary polygons by Eppstein~\cite{Eppstein2001}), and Skopenkov~\cite{Skopenkov2011} proved that a $2$-piece mirror dissection of a scalene triangle forces an integer relation among its angles, so almost every triangle requires $3$ pieces.
+In $\mathbb{R}^3$, Skopenkov's invariant breaks down because a moving piece can rotate about an arbitrary axis rather than in a fixed plane.
+
+Let $m(T)$ denote the least number of pieces into which a tetrahedron $T\subset\mathbb{R}^3$ can be cut so that direct Euclidean isometries (translations and rotations only) reassemble them into its mirror image $T'$, where each piece is a closed bounded solid with finitely many plane faces and connected interior (convexity is not assumed).
+Jessen's construction gives $m(T)\le 6$, and the same construction in $\mathbb{R}^n$ uses $\binom{n+1}{2}=n(n+1)/2$ pieces.
+Three natural questions arise:
+\begin{enumerate}
+  \item What is the maximum value of $m(T)$ over all tetrahedra $T\subset\mathbb{R}^3$?
+  \item Does there exist a tetrahedron $T$ with $m(T)\ge 3$?
+  \item In $\mathbb{R}^n$, must the worst-case minimum number of pieces for an $n$-simplex grow with $n$?
+\end{enumerate}
+
+This paper answers Questions~(2) and~(3) affirmatively, while leaving Question~(1) explicitly open (establishing $3\le\max_T m(T)\le 6$).
+
+\begin{theorem}[Explicit lower bound for Question~(2)]\label{thm:part2}
+The tetrahedron $T_0\subset\mathbb{R}^3$ with vertices
+\[A=(0,0,0),\qquad B=(4,0,0),\qquad C=(1,3,0),\qquad D=(1,1,3)\]
+satisfies $m(T_0)\ge 3$, even allowing nonconvex pieces with finitely many plane faces and arbitrary topology.
+In fact, at least three distinct direct motions are necessary.
+\end{theorem}
+
+\begin{theorem}[Unbounded growth for Question~(3)]\label{thm:part3}
+There exist absolute (non-explicit) constants $c>0$, $C<\infty$, and $n_0\in\mathbb{N}$ such that for every dimension $n\ge n_0$, there exists a Euclidean $n$-simplex $T\subset\mathbb{R}^n$ satisfying
+\[\frac{|T\cap H^{-1}T|}{|T|}\le C(n+1)^{-1/6}\]
+for every orientation-reversing Euclidean isometry $H$.
+Consequently, turning $T$ into its mirror image by direct motions requires at least $c(n+1)^{1/6}$ pieces, even allowing arbitrary measurable pieces with null boundaries.
+\end{theorem}
+
+Theorem~\ref{thm:part2} is proved in Section~\ref{sec:part2} and Theorem~\ref{thm:part3} in Section~\ref{sec:part3}.
+Section~\ref{sec:obstructions} collects five verified structural results clarifying the open Question~(1): generic rigidity of Jessen's six-piece partition against merging any two tiles, a four-mode Fourier elimination in a three-motion height-shift family, a mesh-resolution counterexample and volume-gap theorem for the ten-section \texttt{ANNP} test, a corrected small-shift rational exclusion, and a complete integer-interval exclusion of the \texttt{AHLN} four-map exchange family.
+Section~\ref{sec:verify} documents the unified Lean~\texttt{v4.37.1} \texttt{module}-mode formalisation, dual-mode exact replays, and the open status of Question~(1).
+
+\section{Proof of Theorem~\ref{thm:part2}}\label{sec:part2}
+
+We establish a general criterion applicable to any nondegenerate tetrahedron $T\subset\mathbb{R}^3$ satisfying:
+\begin{enumerate}
+  \item[(H1)] the four facet areas of $T$ are $\mathbb{Q}$-linearly independent;
+  \item[(H2)] the six edge lengths of $T$ are $\mathbb{Q}$-linearly independent;
+  \item[(H3)] for each facet $F$, the squared cosines $(n_F\cdot n_{F'})^2$ of its outward unit normal with the other three outward unit normals are not all equal.
+\end{enumerate}
+Notice that no irrationality assumption on dihedral angles is required, and all three conditions hold generically.
+
+\begin{proof}[Proof of Theorem~\ref{thm:part2}]
+First assume $T$ satisfies (H1)--(H3) and suppose for contradiction that two direct motions suffice to take $T$ to its mirror image $T'$.
+Postcomposing both placements by the inverse of the second direct motion replaces the target by $HT$ for an improper affine isometry $H$, with the two motions being the identity and a direct isometry $g\in\operatorname{Isom}^+(\mathbb{R}^3)$ (this covers the degenerate case of one piece or equal motions by taking $g=\mathrm{id}$).
+Let $U,G$ be the linear parts of $H,g$, and fix a unit vector $u\in\mathbb{R}^3$ satisfying $Gu=u$ (such a vector exists for every $G\in SO(3)$).
+
+For a bounded polyhedron $P$ with finitely many plane faces and each $s\in[0,1]$, define two functionals by summing over outward unit normals $n_F$ of facets $F$ of $P$:
+\begin{align*}
+  A_s(P)&=\sum_{\substack{F\text{ facet}\\ n_F\cdot u=s}}|F|-\sum_{\substack{F\text{ facet}\\ n_F\cdot u=-s}}|F|,\\
+  J_s(P)&=\sum_{\substack{F\text{ facet}\\ |n_F\cdot u|=s}}\sum_{e\subset F}\ell(e)\operatorname{sgn}\!\bigl(u\cdot(n_F\times w_{F,e})\bigr),
+\end{align*}
+where $|F|$ is facet area, $\ell(e)$ is edge length, $w_{F,e}$ is the outward unit conormal to edge $e$ in the plane of $F$, and $\operatorname{sgn}(0)=0$.
+
+Both functionals are finitely additive on dissections into bounded polyhedra with finitely many plane faces and disjoint interiors (even if nonconvex, disconnected, or with non-matching faces).
+Indeed, under a single plane cut of a convex polyhedron, the new interior facet appears in the two halves with opposite unit normals $n$ and $-n$: its areas cancel in $A_s$, and since both halves share the same outward conormals $w$ on the cut boundary, the terms in $J_s$ share the same $|n\cdot u|$ class with opposite signs.
+An old facet split by the cut retains its normal $n_F$: areas and lengths of split edges add, while the new cut edge receives opposite conormals in the two halves, cancelling in $J_s$ (degenerate cuts through vertices or edges behave identically).
+For an arbitrary finite dissection into nonconvex polyhedra with finitely many plane faces, consider the arrangement of all boundary planes of the target and the pieces.
+Each full-dimensional open cell of the arrangement lies wholly inside or wholly outside each piece; defining $A_s,J_s$ on each piece as the sum over its interior convex cells yields values independent of any further refinement, because applying the plane-cut argument within every convex cell connects any two decompositions to their common refinement.
+
+Because $G\in SO(3)$ fixes $u$, both $A_s$ and $J_s$ are invariant under $g$.
+Since $T$ and $HT$ share the decomposition into pieces $gP_1$ and $P_2$ (with disjoint interiors), we obtain $A_s(T)=A_s(HT)$ and $J_s(T)=J_s(HT)$ for all $s\in[0,1]$.
+
+For $A_s$ with $s>0$, each facet of $T$ enters $A_s(T)-A_s(HT)$ with coefficient in $\{-2,-1,0,1,2\}$.
+By (H1), every facet has coefficient $0$ for every $s>0$; thus $n_F\cdot u=(Un_F)\cdot u$ for every facet with $n_F\cdot u\neq 0$, and the same follows for $n_F\cdot u=0$ by exhaustion of the four facets.
+Hence $(U^{\mathsf{T}}u)\cdot n_F=u\cdot n_F$ for all four facet normals.
+Because the four normals span $\mathbb{R}^3$, $U^{\mathsf{T}}u=u$, and since $U$ is orthogonal, $Uu=u$.
+
+Now $U$ is an improper orthogonal transformation fixing $u$, so $(Un_F)\times(Uw_{F,e})=-U(n_F\times w_{F,e})$, whence $u\cdot((Un_F)\times(Uw_{F,e}))=-u\cdot(n_F\times w_{F,e})$.
+Therefore $J_s(HT)=-J_s(T)$, forcing $J_s(T)=0$ for every $s\in[0,1]$.
+At each edge $e$ of $T$, the two incident facets $F,F'$ induce opposite orientations along $e$, so their terms carry opposite signs $\pm\ell(e)$ whenever $e$ is not perpendicular to $u$.
+By (H2), every edge $e$ not perpendicular to $u$ must join facets with equal $|n_F\cdot u|=|n_{F'}\cdot u|$ (including zero inclination).
+
+Consider the multiplicities of the four vertex heights $v\cdot u$.
+They cannot all coincide (as $T$ is nondegenerate).
+Every edge joining vertices of distinct heights yields an equality $|n_F\cdot u|=|n_{F'}\cdot u|$ between the two facets containing that edge (i.e., opposite the other two vertices).
+\begin{itemize}
+  \item If the height multiplicities are $1+1+1+1$, $2+1+1$, or $2+2$, the resulting equality graph on the four facets is $K_4$, $K_4$ minus one edge, or a $4$-cycle, all of which are connected.
+  Thus all four $|n_F\cdot u|$ share a common value $s_0$, which is strictly positive since the normals span $\mathbb{R}^3$.
+  Dotting the closed-surface flux identity $\sum_F |F|n_F=0$ with $u$ gives a $\pm 1$ signed sum of the four facet areas equal to $0$, contradicting (H1).
+  \item If the height multiplicities are $3+1$, the horizontal facet has normal $\pm u$, while the three lateral facets share a common value of $|n_F\cdot u|$.
+  Hence all three squared cosines of the horizontal facet normal with the other three normals are equal, contradicting (H3).
+\end{itemize}
+
+It remains to verify (H1)--(H3) for $T_0$.
+Direct integer arithmetic gives $6\operatorname{Vol}(T_0)=36$.
+The squared edge lengths $(AB,AC,AD,BC,BD,CD)$ are $(16,10,11,18,19,13)$ with distinct squarefree parts $(1,10,11,2,19,13)$, and the facet cross products $(ABC,ABD,ACD,BCD)$ are $(0,0,12)$, $(0,-12,4)$, $(9,-3,-2)$, and $(9,9,6)$.
+The squares of twice the facet areas are $(144,160,94,198)$, with distinct squarefree parts $(1,10,94,22)$.
+By the standard multiquadratic independence lemma (adjoining prime square roots one at a time: any $\sqrt{p}$ lying in the preceding extension must be an eigenvector of all sign-change involutions, hence a rational multiple of one monomial, contradicting $p$-adic valuation), square roots of distinct squarefree positive integers are $\mathbb{Q}$-linearly independent, proving (H1) and (H2).
+Finally, the six pairwise squared cosines $(n_F\cdot n_{F'})^2$ in lexicographic order are
+\[\frac{1}{10},\quad \frac{2}{47},\quad \frac{2}{11},\quad \frac{49}{940},\quad \frac{49}{220},\quad \frac{49}{517},\]
+so the triples attached to the four facets are $(\frac{1}{10},\frac{2}{47},\frac{2}{11})$, $(\frac{1}{10},\frac{49}{940},\frac{49}{220})$, $(\frac{2}{47},\frac{49}{940},\frac{49}{517})$, and $(\frac{2}{11},\frac{49}{220},\frac{49}{517})$, none constant.
+Thus (H3) holds, and $m(T_0)\ge 3$.
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm:part3}}\label{sec:part3}
+
+Let $N=n+1$, write $\mathbf{1}\in\mathbb{R}^N$ for the all-ones vector, $V=\mathbf{1}^\perp$, $L=\{x:\mathbf{1}^{\mathsf{T}}x=1\}$, and $\Delta=L\cap[0,\infty)^N$.
+Any positive-definite inner product on $V$ turns $\Delta$ into a Euclidean $n$-simplex whose normalised volume measure is independent of the metric.
+If $k$ measurable pieces carry $T$ to its mirror image by direct motions, composing with the inverse mirror map places each piece back inside $T$ via an improper isometry $H_i$, and the largest piece yields $|T\cap H_i^{-1}T|/|T|\ge 1/k$.
+
+Extend each affine motion of $L$ to a linear map $A$ on $\mathbb{R}^N$ whose columns are the images of the coordinate vertices; then $\mathbf{1}^{\mathsf{T}}A=\mathbf{1}^{\mathsf{T}}$ and $\det A=\det(A|_V)=-1$ for improper motions.
+Let $X=(X_1,\dots,X_N)$ have independent $\operatorname{Exp}(1)$ coordinates.
+Then $X/(\mathbf{1}^{\mathsf{T}}X)$ is uniform on $\Delta$, and writing $Y=AX$, $E=\{Y\ge 0\}$, and $\delta=\Pr(E)$, the quantity $\delta$ equals the exact relative overlap $|T\cap H^{-1}T|/|T|$.
+Because the product density $\exp(-\mathbf{1}^{\mathsf{T}}x)$ is preserved on $E$ and $|\det A|=1$, change of variables gives
+\begin{equation}\label{eq:cov}
+  \mathbb{E}[\mathbf{1}_E f(Y)]=\mathbb{E}[\mathbf{1}_{\{A^{-1}X\ge 0\}}f(X)].
+\end{equation}
+Throughout this section, $c,C,C_0,c_0,M,\rho$ denote absolute (non-explicit) positive constants; $C$ may increase from line to line.
+All vector and matrix norms use the standard coordinates of $\mathbb{R}^N$.
+
+\begin{lemma}[Rigidity under large overlap]\label{lem:rigidity}
+If $\delta>0$, $|\det A|=1$, and $\mathbf{1}^{\mathsf{T}}A=\mathbf{1}^{\mathsf{T}}$, then there exists a permutation matrix $P$ such that
+\begin{equation}\label{eq:normbounds}
+  \|A\|_{2\to 2}\le C\delta^{-5/4},\qquad \|A-P\|_{2\to 1}\le C\delta^{-3}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+We proceed in three steps.
+
+\emph{Step 1: Elementary bounds.}
+For any nonzero row $a\in\mathbb{R}^N$ and any interval $J$, $\Pr(aX\in J)\le 2|J|/\|a\|_2$.
+Indeed, normalise $\|a\|_2=1$.
+If some $|a_j|\ge 1/2$, condition on all other coordinates (a rate-$1$ exponential has density $\le 1$).
+Otherwise partition the coordinates into two groups each of squared norm at least $1/4$ (stopping the first group as soon as it reaches $1/4$); the characteristic function satisfies $|\varphi(t)|=\prod_j(1+a_j^2t^2)^{-1/2}\le (1+t^2/4)^{-1}$, whose integral is $2\pi$, so Fourier inversion bounds the density by $1$.
+
+For any unit vector $u$, $\mathbb{E}[(u^{\mathsf{T}}(X-\mathbf{1}))^4]=3+6\sum_j u_j^4\le 9$.
+By~\eqref{eq:cov}, on a subset of $E$ of mass at least $\delta/2$ we have $|u^{\mathsf{T}}(Y-\mathbf{1})|\le (18/\delta)^{1/4}$; applying the anti-concentration bound to $u^{\mathsf{T}}A$ and taking the supremum over $u$ yields $\|A\|_{2\to 2}\le C\delta^{-5/4}$.
+Write $K=\max(1,\|A\|_{2\to 2})$.
+
+By~\eqref{eq:cov} and Cauchy--Schwarz, for any $f$ with finite variances,
+\begin{equation}\label{eq:varcompare}
+  |\mathbb{E}f(Y)-\mathbb{E}f(X)|\le \delta^{-1/2}\bigl(\sqrt{\operatorname{Var}f(Y)}+\sqrt{\operatorname{Var}f(X)}\bigr),
+\end{equation}
+where both expectations are unconditional (comparing each to $\mathbb{E}[f(Y)\mid E]$).
+For any polynomial $g$ in independent $\operatorname{Exp}(1)$ variables, the exponential Poincar\'e inequality
+\begin{equation}\label{eq:poincare}
+  \operatorname{Var}g(X)\le 4\mathbb{E}\|\nabla g(X)\|_2^2
+\end{equation}
+holds by integration by parts in one variable (applying Cauchy--Schwarz to $(g-g(0))^2e^{-x}$) and tensorisation via total variance and Jensen's inequality.
+
+\emph{Step 2: Extracting distinct large entries.}
+For row $a_i$ of $A$, put $\mu_i=\sum_j a_{ij}$, $v_i=\sum_j a_{ij}^2$, $t_i=\sum_j a_{ij}^3$, and $r_i=\max(1,|\mu_i|,\sqrt{v_i})$.
+For $p\in\{1,2,3\}$ set $b_{ip}=(\mathbb{E}Y_i^p-p!)/r_i^p$.
+Applying~\eqref{eq:varcompare} and~\eqref{eq:poincare} (with the chain rule) to $f(y)=\sum_i h_i(y_i/r_i)^p$ for unit vectors $h$ gives $\|(b_{ip})_i\|_2\le CK/\sqrt{\delta}$.
+Let $b_i=\max_p |b_{ip}|$ and discard all rows with $b_i>\eta$ for a small absolute constant $\eta>0$; at most $CK^2/\delta$ rows are discarded (trivially true even if $CK^2/\delta>N$).
+
+On every retained row, $\mu_i^2+v_i=\mathbb{E}Y_i^2\le 2+\eta r_i^2$ forces $r_i\le 2$ (for $\eta\le 1/2$).
+Using $\mathbb{E}Y_i=\mu_i$ and $\mathbb{E}Y_i^3=\mu_i^3+3\mu_i v_i+2t_i$, we get $|\mu_i-1|+|v_i-1|+|t_i-1|\le Cb_i$.
+Setting $d_i=\max_j a_{ij}$ and choosing a maximising column $j(i)$, we have $t_i/v_i\le d_i\le\sqrt{v_i}$, so for $\eta$ sufficiently small, $d_i\ge 1/2$ and $\|a_i-e_{j(i)}^{\mathsf{T}}\|_2^2=v_i-2d_i+1\le 1/16$.
+
+Form $m$ disjoint pairs of retained rows sharing a maximising column (leaving at most one per column).
+Decreasing $\eta$ if needed, each pair satisfies $\mathbb{E}(Y_i-Y_j)^2=\|a_i-a_j\|_2^2+(\mu_i-\mu_j)^2\le 1$, whereas $\mathbb{E}(X_i-X_j)^2=2$.
+Applying~\eqref{eq:varcompare} together with~\eqref{eq:poincare} to the sum of squared differences over these $m$ pairs (whose expected squared gradient is at most $16m$) gives $m\le CK\sqrt{m/\delta}$, so $m\le CK^2/\delta$.
+Discard both rows of every pair; the total discarded count stays at most $CK^2/\delta$.
+Complete the remaining injection to a permutation $P$ and relabel inputs so that $P=I$.
+Discarded rows contribute at most $C(K/\sqrt{\delta})(K+1)\le C\delta^{-3}$ to $\|(A-I)x\|_1$ for $\|x\|_2=1$, and diagonal errors $(d_i-1)$ on retained rows contribute at most $\|(d_i-1)_i\|_2\le CK/\sqrt{\delta}$.
+
+\emph{Step 3: Residual off-diagonal norms.}
+Sum over retained rows with $\sigma_i=(\sum_{j\neq i}a_{ij}^2)^{1/2}>0$ (each satisfying $\sigma_i\le 1/4$).
+Put $S=\sum_i\sigma_i$, $Z_i=\sum_{j\neq i}a_{ij}X_j$, and $s_i=\delta\sigma_i/64$.
+Define
+\[F_i(y)=\mathbf{1}_{[0,s_i)}(y)-e^{-s_i/d_i}\mathbf{1}_{[-s_i,0)}(y),\qquad p_i(z)=\int_0^\infty F_i(d_ix+z)e^{-x}\,dx.\]
+By cancellation after shifting, $p_i(z)=0$ for $z\le -s_i$ as well as for $z\ge s_i$, and everywhere $p_i(z)\le s_i/d_i\le 2s_i$.
+By Step~1, $\mathbb{E}[p_i(Z_i)\mid E]\le 2s_i\Pr(|Z_i|<s_i)/\delta\le 8s_i^2/(\delta\sigma_i)=s_i/8$.
+
+Set $G_i=F_i(Y_i)-p_i(Z_i)$.
+Then $G_i$ is centred given $\{X_j:j\neq i\}$ and $\mathbb{E}G_i^2\le 2s_i/d_i$.
+For distinct $i,j$, conditioning on all other coordinates and writing $G_i^0$ (resp.\ $G_j^0$) for $G_i$ with $X_j=0$ (resp.\ $G_j$ with $X_i=0$), centring yields $\mathbb{E}[G_iG_j]=\mathbb{E}[(G_i-G_i^0)(G_j-G_j^0)]$.
+Partitioning $(X_i,X_j)$ into unit squares $[p,p+1)\times[q,q+1)$ ($p,q\in\mathbb{Z}_{\ge 0}$): on each square, $F_i$ changes by at most $2$ and only where $d_ix+c_i$ lies within $|a_{ij}|(q+1)$ of $\{-s_i,0,s_i\}$, a set of $x$-measure at most $12|a_{ij}|(q+1)$ (since $d_i\ge 1/2$), and $p_i$ changes by at most $24|a_{ij}|(q+1)$ by density $\le 1$.
+Thus $|G_i-G_i^0|$ is bounded by a function of $x$ alone with integral at most $C|a_{ij}|(q+1)$ over $[p,p+1)$, and similarly for $j$.
+Summing over $(p,q)$ against $e^{-p-q}$ yields $|\mathbb{E}G_iG_j|\le C|a_{ij}a_{ji}|$, and hence
+\[\operatorname{Var}\Bigl(\sum_i G_i\Bigr)\le C\sum_i s_i+C\sum_i\sigma_i^2\le CS\]
+since $\sigma_i\le 1/4$ and $s_i\le\sigma_i/64$.
+On $E$, $\sum_i F_i(Y_i)$ counts retained coordinates with $Y_i<s_i$.
+Comparing with the corresponding count for $X$ via~\eqref{eq:cov} and Cauchy--Schwarz (mean $\ge\frac{1}{2}\sum_i s_i$, variance $\le\sum_i s_i$) against the upper bound $\frac{1}{8}\sum_i s_i+C\sqrt{S/\delta}$ gives
+\[\frac{1}{2}\sum_i s_i-\sqrt{\frac{\sum_i s_i}{\delta}}\le \frac{1}{8}\sum_i s_i+C\sqrt{\frac{S}{\delta}}.\]
+Substituting $\sum_i s_i=\delta S/64$ yields $S\le C\delta^{-3}$ (including $S=0$), completing~\eqref{eq:normbounds}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:part3}]
+We first build, for every sufficiently large $N$, an orthonormal basis $w_1,\dots,w_n$ of $V$ obeying
+\begin{equation}\label{eq:basis}
+  \|w_j\|_\infty\le C_0/\sqrt{N},\qquad \Bigl|\sum_{i=1}^N w_j(i)^3\Bigr|\ge c_0/\sqrt{N}.
+\end{equation}
+Start with the real discrete Fourier basis of $V$ ($\sqrt{2/N}\cos(2\pi kt/N)$ and $\sqrt{2/N}\sin(2\pi kt/N)$ for $1\le k<N/2$, plus $(-1)^t/\sqrt{N}$ if $N$ is even).
+For each integer $N/10<k<N/8$, pair the cosine vectors of frequencies $k$ and $2k$ into a block (these pairs are disjoint and number at least $N/80$ for large $N$), and distribute the remaining Fourier vectors evenly across these blocks so block sizes are uniformly bounded.
+Within each block $(u_1,\dots,u_b)$, the cubic $Q(z)=\sqrt{N}\sum_t(\sum_{\ell=1}^b z_\ell u_\ell(t))^3$ is nonzero because $\cos^2\theta=(1+\cos 2\theta)/2$ gives a nonzero mixed coefficient $3/\sqrt{2}$ on the paired frequencies.
+Only finitely many distinct cubics occur uniformly over $N$ (expanding in exponentials yields normalised sums in $\{0,1\}$ and block sizes are bounded).
+For each cubic, pick an orthonormal basis of $\mathbb{R}^b$ avoiding its measure-zero vanishing locus (e.g.\ via a Haar-random orthogonal matrix).
+These blockwise orthogonal rotations preserve orthonormality and achieve~\eqref{eq:basis}.
+
+For every permutation matrix $P$ and every $w=w_j$, factoring $u_i^3-v_i^3$ with $u=Pw$, $v=-w$ yields
+\[\frac{2c_0}{\sqrt{N}}\le \Bigl|\sum_i (u_i^3-v_i^3)\Bigr|\le \frac{3C_0}{\sqrt{N}}\|Pw+w\|_2,\]
+so $\|Pw+w\|_2^2=2+2w^{\mathsf{T}}Pw$ forces $w^{\mathsf{T}}Pw\ge -1+\rho$ for an absolute $\rho\in(0,1]$.
+
+Now equip $V$ with the diagonal metric $\|Dv\|_2$ in the basis $(w_1,\dots,w_n)$, where $D_{jj}=N^{3j}$ ($1\le j\le n$), and let $T$ be $\Delta$ with this metric.
+Suppose an improper isometry has overlap $\delta\ge MN^{-1/6}$ for a large absolute constant $M$.
+Let $R_{ij}=w_i^{\mathsf{T}}Aw_j$; then $B=DRD^{-1}$ is orthogonal with $\det B=-1$.
+By Lemma~\ref{lem:rigidity} and~\eqref{eq:basis},
+\[B_{jj}=w_j^{\mathsf{T}}Aw_j\ge -1+\rho-CC_0\delta^{-3}/\sqrt{N}\ge -1+\rho/2\]
+for $M$ sufficiently large.
+For $i<j$, $|B_{ij}|\le K/N^3$ with $K\le C\delta^{-5/4}=O(N^{5/24})$.
+Since $B$ is orthogonal, $\sum_{i,j}(j-i)B_{ij}^2=0$, so
+\[\sum_{i\neq j}B_{ij}^2\le 2\sum_{i<j}(j-i)B_{ij}^2\le 2N^3 K^2/N^6=O(N^{-31/12})=o(1).\]
+Every diagonal entry therefore satisfies $|B_{jj}|=1-o(1)$, and combined with $B_{jj}\ge -1+\rho/2$ all are positive for large $N$.
+Thus $\|B-I\|_F^2=\sum_{i\neq j}B_{ij}^2+\sum_j(1-B_{jj})^2\le \sum_{i\neq j}B_{ij}^2+\sum_j(1-B_{jj}^2)=o(1)$.
+This contradicts $\det B=-1$, which forces an eigenvalue $-1$ and hence $\|B-I\|_F\ge 2$.
+\end{proof}
+
+\section{Structural obstructions toward Question~(1)}\label{sec:obstructions}
+
+Question~(1), determining $\max_T m(T)\in\{3,4,5,6\}$, remains open.
+We record five verified obstructions that constrain both potential upper-bound constructions and lower-bound proof strategies.
+(Unreviewed drafts exploring stronger bounds such as $4\le\max_T m(T)\le 6$ or $c\sqrt{N}/\log^5(eN)$ are intentionally excluded from the theorems of this paper.)
+
+\subsection{Generic impossibility of merging Jessen's six pieces}\label{sec:corners}
+
+Jessen's dissection partitions $T$ into six mirror-symmetric tiles, one per edge $AB$, each the union of two tetrahedra $ABOF_i$ and $ABOF_j$ sharing the triangle $ABO$ (where $O$ is the incentre and $F_i$ is its perpendicular foot on the facet opposite $i$).
+
+\begin{proposition}[Rigidity of Jessen's six-tile partition]\label{prop:corners}
+On an open dense subset of full measure of labelled nondegenerate Euclidean tetrahedra (and specifically for $T_0$ from Theorem~\ref{thm:part2}), no two of Jessen's six tiles can be merged into a single block moved by one direct isometry to reassemble the mirror image $T'$.
+\end{proposition}
+
+\begin{proof}
+Composing all placements with the inverse mirror reflection packs the tiles into $T$ via one orientation-reversing isometry per block.
+Each target corner is an extreme point of $T$, so any tile hitting it does so at one of its five vertices, and the solid angles of incident tiles sum to the target corner's solid angle.
+For a half-tetrahedron with outgoing edge vectors $a,b,c$, setting $Q=|a||b||c|+(a\cdot b)|c|+(b\cdot c)|a|+(c\cdot a)|b|$ and $V=|\det(a,b,c)|$, the complex number $Q+iV$ has argument equal to half its solid angle (checked via the spherical excess identity).
+Using dyadic interval arithmetic with integer square roots and directed rounding (at both $100$-bit and $144$-bit precision, checking $\operatorname{Im}(z\bar w)=0$ together with $\operatorname{Im}(z_i)\ge 0$ and $\operatorname{Im}(z_i\bar w)\le 0$ so no full turns slip through), all $4\cdot 6^6=186{,}624$ assignments at $T_0$ were tested: only the identity assignment survives at each of the four corners.
+A symmetric control properly fails uniqueness ($36$ surviving choices).
+
+On each connected orientation component of nondegenerate tetrahedra, the solid-angle defect of every non-identity assignment is real analytic and not identically zero (witnessed by $T_0$ and its reflection); hence its zero locus is closed of measure zero (covered by countably many regular hypersurface patches at the lowest nonzero derivative), leaving an open dense complement of full measure.
+There, every tile sends each of its edge endpoints to its own labelled corner.
+Merging two tiles with disjoint edges would force an improper isometry to fix four affinely independent points (impossible), while merging two tiles sharing a vertex would fix a facet plane pointwise and hence reflect across it, sending interior points outside $T$.
+\end{proof}
+
+\subsection{Four Fourier modes in a three-motion branch}\label{sec:modes}
+
+In a limiting three-motion exchange with height shifts $t+d$, $t-e$, and $1+h-t$ ($0<d,e<1$, $h>0$, $D=d+e$), testing partition balance against $s\mapsto e^{i\omega s}+e^{i\omega(1+h+d-s)}$ at $\omega=2\pi k/D$ yields $W(\omega)(1-e^{i\omega d})(1-e^{i\omega h})=0$, where $W(\omega)=\int_0^1 t(1-t)e^{i\omega t}\,dt=4e^{i\omega/2}F(\omega/2)/\omega^3$ and $F(x)=\sin x-x\cos x$.
+Whenever $F(x)=0$, the addition formulae give
+\[F(2x)=2x^3\cos^2 x,\qquad F(3x)=8x^3\cos^3 x,\qquad F(5x)=8x^3\cos^5 x(5-3x^2),\]
+all nonzero for $x=\pi/D>3/2$.
+Using $3-2=5-2\cdot 2=2\cdot 3-5=1$, the four modes $k\in\{1,2,3,5\}$ alone force $h/D\in\mathbb{Z}_{>0}$, hence $h\ge D$, replacing an unbounded recurrence.
+(This triggers the bottom side-strip contradiction $(1-\alpha)r\le d$ and $\alpha r(1-d)+d\le r(1-d)-rd$.)
+All ten trigonometric, phase, and scalar steps are formally verified in Lean~\texttt{v4.37.1} (\texttt{Mirror.Modes}).
+
+\subsection{No fixed regular mesh certifies the ten-section \texttt{ANNP} test}\label{sec:nets}
+
+On the normalised solid $S=\{(x,y,t):0\le t\le 1,\ |x|\le R(t),\ |y|\le t\}$ with $R(t)=r(1-t)$ and $r=9/10$, consider the regular $n$-mesh sampling $(R(t)i/n,tj/n)$ ($-n\le i,j\le n$) across the ten forward and reverse cut/end sections of the four-map \texttt{ANNP} family ($A,M,N,P$).
+
+\begin{proposition}[Grid failure and missed open tetrahedron]\label{prop:nets}
+For every integer $n\ge 1$, setting $d=1/(32n)$, $s=d^2/100$, $e=d/2+2s$, $a=1-10d/9$, $b=1$, $j_{\mathrm{map}}=0$, and $K=(1+a)/(1-d)$ yields a single choice of affine maps and offsets that passes all ten $n$-mesh section tests yet fails to cover the reverse section at $t=d$, missing the point $(-R(d)+3d/2,-d)$.
+More strongly, the specified placements miss an entire open tetrahedron of volume $d^3/9$ inside $S$ (characterised by $0<t<d$, $t/3<z<t$, $(t+z)/2<u<2z$ with $x=-R(t)+u$, $y=-z$).
+\end{proposition}
+
+The entire proof of Proposition~\ref{prop:nets} (including inverse identities, admissibility, all ten $n$-mesh predicates, the point hole, and the open tetrahedron of volume $d^3/9$, plus the pilot-scale witness $d=1640/32768$) is formally verified in Lean~\texttt{v4.37.1} (\texttt{Mirror.Grid}) and independently replayed across $90{,}890$ indexed rational points up to $n=10^{15}$.
+
+\subsection{Corrected small-shift exclusion in \texttt{ANNP}}\label{sec:small}
+
+In the oriented \texttt{ANNP} sub-branch $0<d\le 3/50$, $0<s\le e<1$, $s\le d/10$, and $0.05<b\le 0.9$, an earlier draft bounded $1/(1+b)$ by $1/1.9$ in the wrong direction.
+Replacing it with the valid bound $1/(1+b)<1/1.05$ together with $j>0.928$ and $p\le 0.518$ still yields a strict rational contradiction:
+\[2\le \frac{1}{1+b}+p+\frac{1}{1+j}<\frac{1}{1.05}+0.518+\frac{1}{1.928}=2-\frac{27701}{2530500}.\]
+All eight scalar steps of this corrected argument are verified in Lean~\texttt{v4.37.1} (\texttt{Mirror.Small}) and exact rational Python replay.
+
+\subsection{Complete exclusion of the \texttt{AHLN} four-map exchange family}\label{sec:ahln}
+
+Consider the four determinant-$\pm 1$ affine maps on $S$ defined by $A(x,y,t)=(x,-2x-y-\ell(t),t)$, $H$ (height $1+h-t$, matrix $\sigma_H F(k)$), $L$ (height $c-t$, matrix $\sigma_L F(-J)$), and $N$ (height $t-e$, matrix $\sigma_N I(b)$), where $0<c,h,e<1$, $I(s)=\bigl(\begin{smallmatrix}s&1+s\\1-s&-s\end{smallmatrix}\bigr)$, and $F(k)=\bigl(\begin{smallmatrix}1+k&k\\-k&1-k\end{smallmatrix}\bigr)$.
+A \emph{forced-line rule} at height $c$ couples the preimages under $A$ of the bottom's $L$-image to the vertical side gaps of $A$, forcing $H$ or $N$ to cover a point at almost every $y$-level in $(-c,c)$.
+Combining this forced-line estimate (ten theorems formally verified in Lean~\texttt{v4.37.1}, \texttt{Mirror.Forced}), endpoint and strip-displacement tests, and a coupled affine-offset propagation routine using exact outward-rounded integer intervals (scale $U=2^{20}$ with \texttt{-ftrapv} overflow checking, and independently replayed at $U=2^{21}$ with undefined-behaviour sanitisation and $9$ probes per side), two branch-and-bound trees exclude the entire open parameter space:
+\begin{itemize}
+  \item \texttt{prelim}: $56{,}861$ nodes, $0$ pending, leaving only $.55\le c\le .69$, $0<e\le .045$, $.10\le h\le .24$, $-.30\le k\le .05$;
+  \item \texttt{middle}: $609{,}297$ nodes, $0$ pending, $7{,}519{,}274$ coupled-offset checks ($84{,}555$ offset rejections; replay at $U=2^{21}$: $598{,}417$ nodes, $82{,}636$ offset rejections, $0$ pending).
+\end{itemize}
+Hence no nonnegative measurable weights with both spatial marginals equal to $\mathbf{1}_S$ exist for the \texttt{AHLN} family.
+(This does not rule out stationary height limits or determine $\max_T m(T)$.)
+
+\section{Formal verification, replays, and open problems}\label{sec:verify}
+
+Table~\ref{tab:verify} summarises the unmodified Lean~\texttt{v4.37.1} (\texttt{module}-mode) suite and exact computational replays accompanying this paper.
+The Lean suite comprises $8$ modules (\texttt{ForcedLine}, \texttt{FourModes}, \texttt{GridBase}, \texttt{GridLow}, \texttt{GridHigh}, \texttt{GridFull}, \texttt{MissedSimplex}, \texttt{SmallBranch}) with $41$ audited theorems across five roots, all replayed cleanly by \texttt{leanchecker -v} with axioms strictly within \texttt{\{propext, Classical.choice, Quot.sound\}} and zero \texttt{sorry}, \texttt{admit}, custom \texttt{axiom}, or \texttt{native\_decide}.
+Only the two original heartbeat annotations (\texttt{maxHeartbeats 850000} in \texttt{FourModes} and \texttt{1500000} in \texttt{GridLow}) appear.
+
+\begin{table}[ht]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\caption{Summary of exact replays and unmodified Lean~\texttt{v4.37.1} formal checks.}\label{tab:verify}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Component & Tooling & Verified outcome \\
+\midrule
+Theorem~\ref{thm:part2} ($T_0$) & Exact \texttt{Fraction}/\texttt{sympy} check & $6V=36$, distinct sqfree, $\cos^2$ ok \\
+Prop.~\ref{prop:corners} (Jessen) & Dyadic interval check ($100,144$ bit) & $186{,}624$ assign., id.\ only, ctrl.\ rej. \\
+\S\ref{sec:modes} (four modes) & Lean \texttt{v4.37.1} (\texttt{FourModes}) & $10$ thms., \texttt{leanchecker -v} OK \\
+Prop.~\ref{prop:nets} (meshes) & Lean (\texttt{GridFull}, \texttt{MissedSimplex}) + Py & $13$ thms., $90{,}890$ pts., gap $d^3/9$ \\
+\S\ref{sec:small} (small shift) & Lean (\texttt{SmallBranch}) + \texttt{-B}, \texttt{-B -O} & $8$ thms., margin $27701/2530500$ \\
+\S\ref{sec:ahln} (\texttt{AHLN}) & Lean (\texttt{ForcedLine}) + C++20 int.\ tree & $10$ thms., $0$ pending, $84{,}000$ tests \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The complete proofs of Theorems~\ref{thm:part2} and~\ref{thm:part3} (including the analytic arrangement refinement, the measure-zero analyticity step, the exponential Poincar\'e inequality, and the Fourier cubic basis) are written mathematical proofs accompanied by exact arithmetic verification of $T_0$, rather than formalised inside Lean.
+
+\paragraph{Open problems.}
+Question~(1) remains open: determine $\max_T m(T)\in\{3,4,5,6\}$ over all Euclidean tetrahedra $T\subset\mathbb{R}^3$.
+A secondary problem is to close the gap between the $c(n+1)^{1/6}$ lower bound of Theorem~\ref{thm:part3} and Jessen's $n(n+1)/2$ upper bound in dimension $n$, and to make the constants in Theorem~\ref{thm:part3} explicit.
+
+\section*{Acknowledgements and Use of Automated Tools}
+
+Automated reasoning tools and large language models were used to assist with proof search, computational verification, manuscript preparation, and formalisation.
+All mathematical definitions, arguments, and statements remain the sole responsibility of the author.
+Every theorem reported as formally verified was independently checked by the unmodified stock Lean~\texttt{v4.37.1} kernel and \texttt{leanchecker} using only the standard axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}.
+
+\begin{thebibliography}{9}
+\raggedright
+
+\bibitem{Boltyansky1978}
+V.~G.~Boltyansky,
+\emph{Hilbert's Third Problem},
+trans.\ R.~A.~Silverman, V.~H.~Winston \& Sons, Washington, D.C., 1978.
+
+\bibitem{Dehn1902}
+M.~Dehn,
+\emph{Ueber den Rauminhalt},
+Math. Ann. \textbf{55} (1902), 465--478.
+
+\bibitem{Eppstein2001}
+D.~Eppstein,
+\emph{Hinged kite mirror dissection},
+preprint, arXiv:cs/0106032 (2001).
+
+\bibitem{Gauss1900}
+C.~F.~Gauss,
+\emph{Werke}, vol.~VIII, K\"onigliche Gesellschaft der Wissenschaften zu G\"ottingen, Teubner, Leipzig, 1900, pp.~241--244 (correspondence with C.~L.~Gerling, April 1844).
+
+\bibitem{Jessen1968}
+B.~Jessen,
+\emph{The algebra of polyhedra and the Dehn--Sydler theorem},
+Math. Scand. \textbf{22} (1968), 241--256.
+
+\bibitem{Juel1903}
+C.~Juel,
+\emph{Om endelig ligestore Polyedre},
+Nyt Tidsskr. Mat. \textbf{14B} (1903), 53--63.
+
+\bibitem{Skopenkov2011}
+M.~Skopenkov,
+\emph{Packing a cake into a box},
+Amer. Math. Monthly \textbf{118} (2011), no.~5, 424--433.
+
+\end{thebibliography}
+
+\end{document}

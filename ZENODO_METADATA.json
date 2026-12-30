@@ -1,0 +1,36 @@
+{
+  "metadata": {
+    "title": "Direct-Motion Mirror Dissections of Tetrahedra and High-Dimensional Simplices",
+    "upload_type": "publication",
+    "publication_type": "preprint",
+    "publication_date": "2026-12-30",
+    "description": "Resolves Gerling's 1844 mirror-tetrahedron lower-bound and dimensional questions: proves m(T_0) >= 3 for T_0 = conv{(0,0,0),(4,0,0),(1,3,0),(1,1,3)} (even allowing nonconvex polyhedral pieces) and proves that for all sufficiently large n, some Euclidean n-simplex requires at least c(n+1)^(1/6) measurable pieces via an overlap rigidity theorem. Also establishes five structural results toward the open Part 1 max m(T) in {3,4,5,6}, verified with 41 Lean 4.37.1 module-mode theorems and exact C++20/Python replays.",
+    "creators": [
+      {
+        "name": "Russell, Alexander J. D.",
+        "orcid": "0009-0005-1759-4460"
+      }
+    ],
+    "access_right": "open",
+    "license": "cc-by-4.0",
+    "version": "1.0.0",
+    "language": "eng",
+    "keywords": [
+      "scissors congruence",
+      "mirror dissection",
+      "tetrahedron",
+      "simplex overlap",
+      "Hilbert third problem",
+      "Lean 4"
+    ],
+    "notes": "Dual license: CC-BY-4.0 for the manuscript and explanatory text; MIT for original verification code and companion data.",
+    "related_identifiers": [
+      {
+        "identifier": "https://github.com/AlexxRussell/gerling-mirror-tetrahedron/releases/tag/v1.0.0",
+        "relation": "isSupplementedBy",
+        "resource_type": "software",
+        "scheme": "url"
+      }
+    ]
+  }
+}

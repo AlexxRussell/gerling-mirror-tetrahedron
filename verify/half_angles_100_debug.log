@@ -1,0 +1,7 @@
+vertex 0 only (0, 0, 0, None, None, None) smallest determinant gap in fixed-point units 45635421608216258453881315393536
+vertex 1 only (1, None, None, 1, 1, None) smallest determinant gap in fixed-point units 45635421608216258453881315393536
+vertex 2 only (None, 2, None, 2, None, 2) smallest determinant gap in fixed-point units 45635421608216258453881315393536
+vertex 3 only (None, None, 3, None, 3, 3) smallest determinant gap in fixed-point units 45635421608216258453881315393536
+evaluated 186624 assignments at scale 1267650600228229401496703205376
+vertex 0 only (0, 0, 0, None, None, None) smallest determinant gap in fixed-point units 187043917246503880042
+symmetry control properly rejected 36 choices

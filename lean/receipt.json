@@ -1,0 +1,244 @@
+{
+  "time_utc": "2026-12-30T15:13:49.637887+00:00",
+  "lean": "Lean (version 4.37.1, arm64-apple-darwin24.6.0, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)",
+  "lean_sha256": "c7da4c1b7adf0834e19aff92bf06da80172405a93f54964b4abbe820366a96de",
+  "leanchecker_sha256": "126e8d474af2ce45618018dbdac36cfe1bbd6cb40727a816c48650ad547ccd00",
+  "module_mode": true,
+  "mathlib_shared_cache": "shared-readonly-mathlib-v4.37.1-cache",
+  "mathlib_rev": "58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf",
+  "warning_as_error": true,
+  "project": "Q06-I06-Mirror-Tetrahedron-Aux",
+  "roots": [
+    "ForcedLine",
+    "FourModes",
+    "GridFull",
+    "MissedSimplex",
+    "SmallBranch"
+  ],
+  "source_sha256": {
+    "ForcedLine": "17e4c227d529c04fcb268bdf529ab31fb619811c26365093eabc13e886fa45f9",
+    "FourModes": "3e9f16cf9e812e0178926d771c9766ad5305e3342a778e4d7fbd13da37564738",
+    "GridBase": "d5e67f2568a1448967528b369520a8ed4b403666a88ca6d08ea902c13dc107ec",
+    "GridLow": "e2522f579d82cbd2fb491b512fbb67d1e004866a781b49807b250de86d2d9742",
+    "GridHigh": "a8b6e44f9b535ab5beac42729a2e2f1c1e19d25727773623e28edf74dbb8784a",
+    "GridFull": "60f0eaddba49f4fa814d164e1928a4bc236213500314dd2183953bdef3289a42",
+    "MissedSimplex": "a2989829c53541cb35fec537aa41bd8e8fee8629cb3749aea6e548d9030b9478",
+    "SmallBranch": "e4570c88e12eed26dd795715d2c2247cf88537086512d69650192859faa3388c"
+  },
+  "audit_sha256": "cf4d5476e82daa678507cc4bd1ed8231520a8c8db2ed72c415bb909ea3555a77",
+  "build_sh_sha256": "ce06ad92a1f4c450d7217fb5a3a2c9740fb38624d0096c41fd5da9f1b6af34bd",
+  "audit_log_sha256": "1006a5cee04aa16d83bc21644b4ad12c46c796f25cb902543e68e9d1893a0b85",
+  "leanchecker_log_sha256": "4021282ff001da006d45fe1a8bbd261ba9e491e5b5e7866d052d3cb1a2a978ec",
+  "build_size": "6.1M",
+  "module_count": 8,
+  "theorem_count": 41,
+  "axioms": {
+    "Mirror.Forced.competing": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Mirror.Forced.span": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Mirror.Forced.select_width": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Mirror.Forced.jump": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Mirror.Forced.chain": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Mirror.Forced.n_width": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Mirror.Forced.h_width": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Mirror.Forced.h_width_pos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Mirror.Forced.union_width": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Mirror.Forced.necessary": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Mirror.Modes.two": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Mirror.Modes.three": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Mirror.Modes.five": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Mirror.Modes.hit23": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Mirror.Modes.hit25": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Mirror.Modes.hit35": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Mirror.Modes.four_modes": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Mirror.Modes.nonzero_hit": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Mirror.Modes.high_flip": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Mirror.Modes.side_strip": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Mirror.Grid.inverse_P": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Mirror.Grid.forward_P": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Mirror.Grid.allowed": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Mirror.Grid.all_tests": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Mirror.Grid.hole": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Mirror.Grid.counterexample": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Mirror.Grid.coordinates": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Mirror.Grid.affine": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Mirror.Grid.missed": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Mirror.Grid.reverse_gap": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Mirror.Grid.mesh_gap": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Mirror.Grid.pilot_gap": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Mirror.Grid.normalized_volume": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Mirror.Small.upper_cut_sum": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Mirror.Small.corrected_sum": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Mirror.Small.exclude_mid": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Mirror.Small.ratio1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Mirror.Small.ratio2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Mirror.Small.slope1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Mirror.Small.slope2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Mirror.Small.gap_at_third": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  "notes": "Verbatim Lean v4.37.1 module-mode port of all 8 Q06 source modules covering receipts forced1 (10), modes2 (10), gf2 (6), missing1 (7), and small1 (8). Preserves the two original set_option maxHeartbeats annotations (850000 in FourModes, 1500000 in GridLow). Compiled cleanly with zero errors (only non-fatal Mathlib.Data.Real.Basic deprecation notices) and replayed via leanchecker -v on all 5 roots.",
+  "scope": "Verifies the forced-line width estimates, four-mode trigonometric identities, ANNP fixed-mesh failure and missed d^3/9 open tetrahedron, and corrected small-shift rational inequalities. Parts 2 and 3 main proofs (arrangement refinement, multiquadratic independence, exponential Poincare inequality, Fourier cubic basis) are written proofs accompanied by exact arithmetic verification of T_0. Part 1 (exact max m(T) in {3,4,5,6}) remains open."
+}
